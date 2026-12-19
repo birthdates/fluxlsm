@@ -12,9 +12,9 @@ bin/
 *.dll
 *.exe
 *.out
-fluxlsm
-fluxlsm_tests
-fluxlsm_bench
+/fluxlsm
+/fluxlsm_tests
+/fluxlsm_bench
 
 # CMake
 CMakeCache.txt
