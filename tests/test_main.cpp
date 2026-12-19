@@ -119,67 +119,73 @@ void test_lsm_put_get_del_flush_compact() {
     opts.l0_compaction_trigger = 2;
     opts.auto_compact = true;
 
-    fluxlsm::LsmEngine eng(opts);
-    for (int i = 0; i < 40; ++i) {
-        eng.put("key:" + std::to_string(i), "val:" + std::to_string(i));
+    {
+        fluxlsm::LsmEngine eng(opts);
+        for (int i = 0; i < 40; ++i) {
+            eng.put("key:" + std::to_string(i), "val:" + std::to_string(i));
+        }
+        eng.flush_memtable();
+        eng.compact_if_needed(true);
+
+        auto v10 = eng.get("key:10");
+        CHECK(v10.has_value());
+        CHECK(v10->value == "val:10");
+
+        eng.del("key:10");
+        CHECK(!eng.get("key:10").has_value());
+
+        std::string msg;
+        CHECK(eng.undo(&msg));
+        CHECK(eng.get("key:10").has_value());
+        CHECK(eng.redo(&msg));
+        CHECK(!eng.get("key:10").has_value());
+
+        auto st = eng.stats();
+        CHECK(st.compactions >= 1);
     }
-    eng.flush_memtable();
-    eng.compact_if_needed(true);
-
-    auto v10 = eng.get("key:10");
-    CHECK(v10.has_value());
-    CHECK(v10->value == "val:10");
-
-    eng.del("key:10");
-    CHECK(!eng.get("key:10").has_value());
-
-    std::string msg;
-    CHECK(eng.undo(&msg));
-    CHECK(eng.get("key:10").has_value());
-    CHECK(eng.redo(&msg));
-    CHECK(!eng.get("key:10").has_value());
-
-    auto st = eng.stats();
-    CHECK(st.compactions >= 1);
     fs::remove_all(dir);
 }
 
 void test_merkle_and_cluster_sync() {
     std::string dir = make_temp_dir("cluster");
-    fluxlsm::LocalCluster cluster(dir, 2048);
+    {
+        fluxlsm::LocalCluster cluster(dir, 2048);
 
-    cluster.node(0).engine->put("shared", "from-nyc");
-    cluster.node(1).engine->put("only-fra", "bonjour");
-    cluster.node(2).engine->put("only-hnd", "konnichiwa");
-    cluster.toggle_partition(2);
+        cluster.node(0).engine->put("shared", "from-nyc");
+        cluster.node(1).engine->put("only-fra", "bonjour");
+        cluster.node(2).engine->put("only-hnd", "konnichiwa");
+        cluster.toggle_partition(2);
 
-    auto r1 = cluster.sync_all();
-    CHECK(r1.pairs_checked == 1);
-    CHECK(r1.pairs_skipped_partition >= 1);
-    CHECK(cluster.node(0).engine->get("only-fra").has_value());
-    CHECK(!cluster.node(0).engine->get("only-hnd").has_value());
+        auto r1 = cluster.sync_all();
+        CHECK(r1.pairs_checked == 1);
+        CHECK(r1.pairs_skipped_partition >= 1);
+        CHECK(cluster.node(0).engine->get("only-fra").has_value());
+        CHECK(!cluster.node(0).engine->get("only-hnd").has_value());
 
-    // Heal partition and sync again -> all converge.
-    cluster.toggle_partition(2);
-    cluster.sync_all();
-    CHECK(cluster.node(0).engine->get("only-hnd").has_value());
-    CHECK(cluster.node(2).engine->get("only-fra").has_value());
-    CHECK(cluster.node(0).engine->merkle_tree().root_hash() ==
-          cluster.node(1).engine->merkle_tree().root_hash());
-    CHECK(cluster.node(1).engine->merkle_tree().root_hash() ==
-          cluster.node(2).engine->merkle_tree().root_hash());
+        // Heal partition and sync again -> all converge.
+        cluster.toggle_partition(2);
+        cluster.sync_all();
+        CHECK(cluster.node(0).engine->get("only-hnd").has_value());
+        CHECK(cluster.node(2).engine->get("only-fra").has_value());
+        CHECK(cluster.node(0).engine->merkle_tree().root_hash() ==
+              cluster.node(1).engine->merkle_tree().root_hash());
+        CHECK(cluster.node(1).engine->merkle_tree().root_hash() ==
+              cluster.node(2).engine->merkle_tree().root_hash());
+    }
     fs::remove_all(dir);
 }
 
 void test_script_commands() {
     std::string dir = make_temp_dir("script");
-    fluxlsm::LocalCluster cluster(dir, 2048);
-    size_t active = 0;
-    CHECK(fluxlsm::execute_command(cluster, active, "PUT foo bar baz").ok);
-    auto g = fluxlsm::execute_command(cluster, active, "GET foo");
-    CHECK(g.ok);
-    CHECK(!g.output.empty() && g.output[0].find("bar baz") != std::string::npos);
-    CHECK(!fluxlsm::execute_command(cluster, active, "BADCMD").ok);
+    {
+        fluxlsm::LocalCluster cluster(dir, 2048);
+        size_t active = 0;
+        CHECK(fluxlsm::execute_command(cluster, active, "PUT foo bar baz").ok);
+        auto g = fluxlsm::execute_command(cluster, active, "GET foo");
+        CHECK(g.ok);
+        CHECK(!g.output.empty() && g.output[0].find("bar baz") != std::string::npos);
+        CHECK(!fluxlsm::execute_command(cluster, active, "BADCMD").ok);
+    }
     fs::remove_all(dir);
 }
 
