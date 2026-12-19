@@ -1,0 +1,29 @@
+[package]
+name = "fluxlsm"
+version = "0.1.0"
+edition = "2021"
+authors = ["liam"]
+description = "A multi-node, real-time replicated LSM-tree key-value storage engine with live compaction and WAL visualizers."
+license = "GPL-3.0"
+repository = "https://github.com/liam/fluxlsm"
+keywords = ["lsm-tree", "database", "storage-engine", "distributed-systems", "tui"]
+categories = ["database-implementations", "command-line-utilities"]
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+crc32fast = "1"
+crossterm = "0.28"
+ratatui = "0.29"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "io-util", "sync", "time", "signal"] }
+toml = "0.8"
+
+[dev-dependencies]
+tempfile = "3"
+
+[[bin]]
+name = "fluxlsm"
+path = "src/main.rs"
