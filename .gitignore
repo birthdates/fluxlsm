@@ -1,22 +1,41 @@
-# Rust build artifacts
-/target/
-**/*.rs.bk
-*.pdb
+# Build artifacts
+build/
+dist/
+out/
+bin/
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dylib
+*.dll
+*.exe
+*.out
+fluxlsm
+fluxlsm_tests
+fluxlsm_bench
 
-# Local runtime data
-/data/
+# CMake
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+CTestTestfile.cmake
+_deps/
+
+# Runtime / demo data
+data/
+.fluxlsm/
 *.wal
 *.sst
 *.manifest
 *.tmp
+*.log
 
-# OS / editor files
-.DS_Store
-Thumbs.db
-*.swp
-*.swo
+# IDE / OS
 .vscode/
 .idea/
-
-# Misc
-*.log
+.DS_Store
+*.swp
+*.swo
+*~

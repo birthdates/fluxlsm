@@ -1,75 +1,66 @@
-# fluxlsm
+# ⚡ FluxLSM
 
-[![CI](https://github.com/liam/fluxlsm/actions/workflows/ci.yml/badge.svg)](https://github.com/liam/fluxlsm/actions/workflows/ci.yml)
-![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)
-![Rust](https://img.shields.io/badge/rust-stable-orange.svg)
+[![CI & Release](https://github.com/birthdates/fluxlsm/actions/workflows/ci.yml/badge.svg)](https://github.com/birthdates/fluxlsm/actions/workflows/ci.yml)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+[![C++20](https://img.shields.io/badge/C%2B%2B-20-00599C.svg)](CMakeLists.txt)
 
-A **multi-node, real-time replicated LSM-tree key-value storage engine** in Rust with **live compaction, WAL integrity, and cluster anti-entropy visualizers** in a rich interactive TUI.
+A **C++20 LSM-tree key-value storage engine** with **live compaction & WAL visualizers**, built around **local-first sync and CRDTs** (Hybrid Logical Clocks, Last-Write-Wins Element-Registers, and Merkle-tree anti-entropy diffing).
 
-```text
-╭─ fluxlsm v0.1.0  |  policy:leveled  |  theme:ocean  |  merkle:0x8a4f1c2e ────────╮
-│ 1 Overview   2 LSM Tree   3 WAL   4 Cluster   5 Explorer                          │
-╰───────────────────────────────────────────────────────────────────────────────────╯
-╭─ Active MemTable ─────────────────────────────────────────────────────────────────╮
-│ ████████████████████░░░░░░░░░░░░░░░░  1,408 / 2,048 bytes (28 live entries)       │
-╰───────────────────────────────────────────────────────────────────────────────────╯
-╭─ Write Throughput Sparkline ───────────╮╭─ Engine Metrics ────────────────────────╮
-│ ▁▂▃▅▆▄▇█▆▅▃▅▇▆▄▃▅▆▇▅▄▃▂▅▇█▇▆▅▃▂▅▆▇▅   ││ Total Keys:    96   | SSTables: 5       │
-│                                        ││ Puts / Dels:   142 / 14 | Gets: 312     │
-│                                        ││ Flushes:       6    | Compactions: 2    │
-│                                        ││ Bloom Skips:   184  | Disk: 18.4 KB     │
-│                                        ││ Repl Ops:      284  | Sync Rounds: 9    │
-╰────────────────────────────────────────╯╰─────────────────────────────────────────╯
-```
+![FluxLSM Terminal Preview](assets/preview.svg)
 
 ## Why I built this
 
-Most toy key-value stores hide the most interesting parts of a storage engine behind black-box benchmarks. I built **fluxlsm** to make the internals of an LSM-tree—MemTable flushes, CRC32-verified Write-Ahead Logs, SSTable compaction policies, Bloom filter skips, and real-time multi-node Merkle anti-entropy sync—**visible, tactile, and interactive** from the first second you launch it.
+Most toy key-value stores stop at an in-memory map or a single-node log. I wanted to build a storage engine where you can *see* the entire write path in real time—CRC32-framed WAL appends, MemTable flushes, leveled SSTable compaction with Bloom filters and tombstone garbage collection—and immediately test how local-first replicas diverge during network partitions and converge cleanly via HLC-ordered LWW-CRDTs and Merkle bucket diffing.
 
 ## Features
 
-| Feature | Description |
-| :--- | :--- |
-| **Persistent LSM-Tree** | Ordered MemTable (`BTreeMap`), immutable SSTables with Bloom filters, sparse min/max bounds, block CRC32 checksums, and tombstones. |
-| **Write-Ahead Log (WAL)** | Append-only JSON-line WAL with per-record CRC32 verification and automatic crash recovery on startup. |
-| **Compaction Policies** | Switch live between `leveled`, `tiered` (size-tiered), and `fifo` compaction (`m` key or `:policy <name>`). |
-| **Real-Time Replication** | 3-node local cluster mesh with LWW (Last-Write-Wins) conflict resolution, plus a real async TCP JSON-line server (`fluxlsm server`). |
-| **Network Partition & Sync** | Simulate partitions on `node-b` (`p`) and `node-c` (`o`), watch Merkle digests diverge, then heal and repair via anti-entropy sync (`s`). |
-| **Interactive TUI** | 5 tabbed views (`Overview`, `LSM Tree`, `WAL`, `Cluster`, `Explorer`), mouse tab clicking, `?` help overlay, live REPL (`:`), undo/redo (`u`/`r`), and 4 persisted TOML themes (`ocean`, `amber`, `nord`, `solarized`). |
+| Category | Capability |
+|---|---|
+| **Storage Engine** | Leveled LSM-tree (`L0..Ln`), MemTable with byte-size flush threshold, immutable on-disk SSTables with binary index block and 24-byte footer |
+| **Durability** | Write-Ahead Log (WAL) with `FLWA` magic header, CRC32 payload checksums, crash-safe tail recovery, and truncation on checkpoint |
+| **Read Acceleration** | Per-SSTable Bloom filters for fast negative lookups and `O(log N)` binary search over the SSTable index block |
+| **Local-First & CRDTs** | Hybrid Logical Clocks (`physical_ms:logical@node_id`), LWW-Element-Register merge semantics with tombstones |
+| **Anti-Entropy Sync** | 16-bucket commutative Merkle hash tree for delta-state replica sync across a 3-node cluster (`edge-nyc`, `edge-fra`, `edge-hnd`) with live partition/heal toggling |
+| **Interactive TUI** | 5 tabbed views (`Dashboard`, `LSM Levels`, `WAL Stream`, `Sync & CRDT`, `Console`), `?` help overlay, `u`/`r` undo/redo, 5 color themes (`catppuccin`, `dracula`, `nord`, `solarized`, `mono`), and persistent config |
+| **Scripting** | Built-in `.flx` command script runner (`PUT`, `GET`, `DEL`, `NODE`, `FLUSH`, `COMPACT`, `SYNC`, `PARTITION`, `MERKLE`, `STATS`, `UNDO`, `REDO`) |
 
 ## Quick Start
 
 ```bash
-# Launch the interactive TUI with preloaded demo state
-make run
+git clone https://github.com/birthdates/fluxlsm.git
+cd fluxlsm
 
-# Or run the headless partition & Merkle anti-entropy demo
+# Build & launch interactive demo (preloaded 3-node cluster with partition + LWW conflict)
 make demo
 
-# Run the real TCP server
-cargo run -- server --listen 127.0.0.1:7441
-
-# Run unit & integration tests
+# Run unit tests
 make test
 
-# Run reproducible benchmarks
+# Run benchmarks
 make bench
+
+# Run a sample local-first sync script
+./build/fluxlsm --demo --script examples/demo_sync.flx
+```
+
+### CMake Build (macOS / Linux / Windows)
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+ctest --test-dir build -C Release --output-on-failure
 ```
 
 ## Benchmarks
 
-Reproducible locally with `cargo run -- bench --ops 1000` (measured on dev build):
+Measured locally with `./build/fluxlsm_bench` (Apple Silicon, `clang++ -std=c++20 -O2`, 5,000 keys, 64 KB MemTable flush threshold):
 
-```text
-=== fluxlsm benchmark (1000 ops) ===
-Sequential Writes :      15258 ops/s
-Point Reads       :        478 ops/s
-Range Scan (100)  :      3.331 ms
-SSTables Created  :          2
-Compactions Run   :          2
-Disk Footprint    :      129.2 KB
-```
+| Workload | Time (ms) | Throughput | Notes |
+|---|---:|---:|---|
+| Writes (`WAL + SST + Auto-Compact`) | 85.4 ms | **58,572 ops/sec** | 6 flushes, 1 compaction, 3 SSTables |
+| Point `GET` (5,000 hits) | 77.5 ms | **64,549 ops/sec** | Across MemTable + SSTable index |
+| Negative `GET` (5,000 misses) | 0.3 ms | **17.7M ops/sec** | 1,306 Bloom filter skips |
 
 ## License
 
-Licensed under the [GNU General Public License v3.0](LICENSE).
+GNU General Public License v3.0 — see [LICENSE](LICENSE).

@@ -1,0 +1,11 @@
+# FluxLSM sample script: multi-node local-first CRDT sync demo
+NODE 0
+PUT config:mode local-first
+PUT user:alice editing-v1
+NODE 1
+PUT user:alice editing-v2
+PUT config:region eu-central
+SYNC
+GET user:alice
+MERKLE
+STATS

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="520" viewBox="0 0 960 520">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1e1e2e"/>
+      <stop offset="100%" stop-color="#181825"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="520" rx="14" fill="url(#bg)" stroke="#45475a" stroke-width="2"/>
+  <rect x="0" y="0" width="960" height="38" rx="14" fill="#11111b"/>
+  <rect x="0" y="24" width="960" height="14" fill="#11111b"/>
+  <circle cx="22" cy="19" r="6" fill="#f38ba8"/>
+  <circle cx="42" cy="19" r="6" fill="#f9e2af"/>
+  <circle cx="62" cy="19" r="6" fill="#a6e3a1"/>
+  <text x="480" y="24" text-anchor="middle" fill="#cdd6f4" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13">fluxlsm --demo (Catppuccin Mocha)</text>
+
+  <g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="14">
+    <rect x="16" y="50" width="928" height="28" rx="4" fill="#313244"/>
+    <text x="26" y="69" fill="#cba6f7" font-weight="bold">⚡ FluxLSM v0.1.0</text>
+    <text x="175" y="69" fill="#7f849c">│</text>
+    <text x="192" y="69" fill="#cdd6f4">LSM-Tree + CRDT Sync Visualizer</text>
+    <text x="470" y="69" fill="#7f849c">│ Node:</text>
+    <text x="536" y="69" fill="#89dceb">edge-nyc</text>
+    <text x="612" y="69" fill="#a6e3a1">[ONLINE]</text>
+    <text x="698" y="69" fill="#7f849c">│ Theme:</text>
+    <text x="772" y="69" fill="#f9e2af">catppuccin</text>
+
+    <text x="26" y="102" fill="#cba6f7" font-weight="bold">[1:Dashboard]</text>
+    <text x="155" y="102" fill="#7f849c">2:LSM Levels   3:WAL Stream   4:Sync &amp; CRDT   5:Console</text>
+    <line x1="16" y1="114" x2="944" y2="114" stroke="#45475a"/>
+
+    <text x="26" y="140" fill="#89dceb" font-weight="bold">ACTIVE NODE TELEMETRY</text>
+    <text x="225" y="140" fill="#7f849c">(HLC: 1797661166463:4@1)</text>
+    <text x="26" y="168" fill="#cdd6f4">MemTable</text>
+    <text x="118" y="168" fill="#cba6f7">███████████</text>
+    <text x="216" y="168" fill="#45475a">░░░░░░░░░░░░░░░</text>
+    <text x="360" y="168" fill="#cdd6f4">892 / 2048 B (12 keys)</text>
+    <text x="26" y="194" fill="#cdd6f4">WAL</text>
+    <text x="118" y="194" fill="#a6e3a1">1240 B</text>
+    <text x="190" y="194" fill="#cdd6f4">│ 18 frames │ CRC32 verified</text>
+    <text x="26" y="220" fill="#cdd6f4">SSTables</text>
+    <text x="118" y="220" fill="#cba6f7">3 files</text>
+    <text x="190" y="220" fill="#cdd6f4">│ 9.4 KB on disk │ Flushes: 2 │ Compactions: 1</text>
+    <text x="26" y="246" fill="#cdd6f4">Ops</text>
+    <text x="118" y="246" fill="#cdd6f4">PUT=38 DEL=0 GET=44 │ Bloom skips:</text>
+    <text x="415" y="246" fill="#a6e3a1">19</text>
+    <text x="448" y="246" fill="#cdd6f4">│ LWW conflicts:</text>
+    <text x="588" y="246" fill="#f9e2af">3</text>
+
+    <line x1="16" y1="264" x2="944" y2="264" stroke="#45475a"/>
+    <text x="26" y="290" fill="#89dceb" font-weight="bold">LSM TREE LEVELS (LIVE COMPACTION LAYOUT)</text>
+    <text x="26" y="318" fill="#cdd6f4">L0</text>
+    <text x="64" y="318" fill="#cba6f7">███████</text><text x="128" y="318" fill="#45475a">░░░░░░░░░░░░░</text>
+    <text x="255" y="318" fill="#cdd6f4">1 SST │ 1.8 KB</text>
+    <text x="405" y="318" fill="#89dceb">[#3:14k]</text>
+
+    <text x="26" y="344" fill="#cdd6f4">L1</text>
+    <text x="64" y="344" fill="#cba6f7">██████████</text><text x="154" y="344" fill="#45475a">░░░░░░░░░░</text>
+    <text x="255" y="344" fill="#cdd6f4">2 SST │ 7.6 KB</text>
+    <text x="405" y="344" fill="#89dceb">[#1:18k] [#2:18k]</text>
+
+    <text x="26" y="370" fill="#cdd6f4">L2</text>
+    <text x="64" y="370" fill="#45475a">░░░░░░░░░░░░░░░░░░░░</text>
+    <text x="255" y="370" fill="#7f849c">0 SST │ 0 B</text>
+
+    <line x1="16" y1="388" x2="944" y2="388" stroke="#45475a"/>
+    <text x="26" y="414" fill="#89dceb" font-weight="bold">LOCAL-FIRST REPLICA CLUSTER</text>
+    <text x="26" y="440" fill="#cba6f7">▸ edge-nyc</text><text x="135" y="440" fill="#7f849c">us-east</text><text x="255" y="440" fill="#a6e3a1">ONLINE</text><text x="370" y="440" fill="#89dceb">Merkle=0xebb7171470fde19c</text>
+    <text x="26" y="464" fill="#cdd6f4">  edge-fra</text><text x="135" y="464" fill="#7f849c">eu-central</text><text x="255" y="464" fill="#a6e3a1">ONLINE</text><text x="370" y="464" fill="#89dceb">Merkle=0xebb7171470fde19c</text>
+    <text x="26" y="488" fill="#cdd6f4">  edge-hnd</text><text x="135" y="488" fill="#7f849c">ap-northeast</text><text x="255" y="488" fill="#f38ba8">PARTITIONED</text><text x="370" y="488" fill="#f9e2af">Merkle=0x91c4a2e8b01d773f</text>
+  </g>
+</svg>
